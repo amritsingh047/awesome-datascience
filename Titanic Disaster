@@ -1,0 +1,32 @@
+​#Predict whether a passenger survived the Titanic disaster based on their characteristics using
+#Random Forest technique.
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score  
+
+​# Load the dataset
+url = 'https://raw.githubusercontent.com/datasciencedojo/datasets/master/titanic.csv'
+data = pd.read_csv(url)
+data.head()  
+​data = data.drop(['Name', 'Ticket', 'Cabin'], axis =1)
+data['Age'] = data['Age'].fillna(data['Age'].median())
+data['Embarked'] = data['Embarked'].fillna (data['Embarked'].mode()[0])
+data = pd.get_dummies(data, columns=['Sex', 'Embarked'], drop_first=True)
+X = data.drop('Survived', axis=1)
+y= data['Survived']  
+​X_train, X_test, y_{-}, y_test = train_test_split(X, y, test_size =0.2, random_state =42)
+model = RandomForestClassifier(n_estimators =100, random_state =42)
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+accuracy = accuracy_score(y_test, y_pred)
+print(f"Model Accuracy: {accuracy:.2f}")  
+
+​# Make Predictions
+example_passenger = pd.DataFrame({
+'Passengerld': [3], 'Pclass': [3], 'Age': [22], 'SibSp': [1], 'Parch': [0],
+'Fare': [7.25], 'Sex_male': [1],
+'Embarked_Q': [0], 'Embarked_S': [1] })
+survival_prediction = model.predict(example_passenger)
+print(survival_prediction[0])
+print(f"Survival Prediction: {'Survived' if survival_prediction [0] ==1 else 'Did Not Survive'}")  
